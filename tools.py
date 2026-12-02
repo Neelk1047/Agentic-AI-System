@@ -1,3 +1,5 @@
+"""Workspace-safe file, command, and test-status tools exposed to ADK agents."""
+
 import subprocess
 import shlex
 import re
@@ -9,6 +11,7 @@ ALLOWED = {"python", "pytest", "pip", "git", "ls", "cat"}
 
 
 def project_folder(ctx):
+    """Create and return the active project's folder under the workspace."""
     folder = (WORK / ctx.state.get("project", "project")).resolve()
     if WORK not in folder.parents and folder != WORK:
         raise ValueError("project path is outside the workspace")
@@ -17,6 +20,7 @@ def project_folder(ctx):
 
 
 def inside(ctx, name):
+    """Resolve a project-relative path and reject paths outside the project."""
     folder = project_folder(ctx)
     path = (folder / name).resolve()
     if folder not in path.parents and path != folder:
@@ -57,14 +61,14 @@ def read_file(path: str, tool_context: ToolContext) -> str:
 
 
 def list_files(tool_context: ToolContext) -> str:
-    """List the files in the project."""
+    """List project files while omitting files inside Git metadata."""
     folder = project_folder(tool_context)
     names = [str(p.relative_to(folder)) for p in folder.rglob("*") if p.is_file() and ".git" not in p.parts]
     return "\n".join(sorted(names))
 
 
 def run_command(command: str, tool_context: ToolContext) -> str:
-    """Run python, pytest, pip, git, ls or cat inside the project folder."""
+    """Run an allowlisted command in the project folder with a fixed timeout."""
     parts = shlex.split(command)
     if not parts or parts[0] not in ALLOWED:
         return "command not allowed"

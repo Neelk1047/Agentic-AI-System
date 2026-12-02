@@ -1,3 +1,5 @@
+"""Run a Google ADK multi-agent coding pipeline from a project request."""
+
 import asyncio
 import os
 import sys
@@ -23,6 +25,8 @@ GEMINI_REQUEST_INTERVAL_SECONDS = 4.1
 
 
 class RateLimitedGemini(Gemini):
+    """Space Gemini calls from this model instance to reduce quota spikes."""
+
     _last_request_started: float = PrivateAttr(default=0.0)
     _request_lock: asyncio.Lock = PrivateAttr(default_factory=asyncio.Lock)
 
@@ -42,11 +46,12 @@ class RateLimitedGemini(Gemini):
 
 
 def load_skill(name: str) -> str:
-    """Read the instructions of a skill: planning, coding, testing or deployment."""
+    """Load one role's SKILL.md instructions from the repository."""
     return (Path(__file__).parent / "skills" / name / "SKILL.md").read_text(encoding="utf-8")
 
 
 def build_model():
+    """Build the configured Gemini or OpenAI-compatible model client."""
     model_name = os.getenv("GATEWAY_MODEL")
     api_key = os.getenv("GATEWAY_API_KEY")
     missing = [
@@ -94,6 +99,7 @@ def build_model():
 
 
 def make_agent(model, name, job, skill, extra_tools, key):
+    """Create an ADK agent with shared model, role skill, and tools."""
     return LlmAgent(
         name=name,
         model=model,
@@ -108,6 +114,7 @@ def make_agent(model, name, job, skill, extra_tools, key):
 
 
 def build_pipeline():
+    """Assemble planner, coder, bounded tester loop, and deployer agents."""
     model = build_model()
     file_tools = [tools.write_file, tools.read_file, tools.list_files]
 
@@ -123,6 +130,7 @@ def build_pipeline():
 
 
 async def run(request):
+    """Execute the coding pipeline and print progress and final responses."""
     if not request.strip():
         raise RuntimeError("Provide a project request as a command-line argument.")
     pipeline = build_pipeline()

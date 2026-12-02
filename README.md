@@ -86,3 +86,10 @@ Set-Location .\workspace\todo-app
 
 Running the two suites from their respective folders keeps pytest from mixing
 the agent's tests with tests belonging to generated projects.
+
+## Submission documents
+
+- [System architecture and component diagrams](.github/modernize/assessment/engines/facts/architecture-diagram.md)
+- [Agent framework and Skills research](docs/framework-research.md)
+- [Submission checklist and remaining manual steps](docs/submission-checklist.md)
+- [Curated source archive](submission/simple-coding-agent-source.zip)
